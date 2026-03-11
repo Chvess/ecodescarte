@@ -1,0 +1,658 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>EcoDescarte</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f3f7f4;
+      margin: 0;
+      color: #222;
+    }
+
+    header {
+      background: #2e7d32;
+      color: white;
+      padding: 20px;
+      text-align: center;
+    }
+
+    nav {
+      background: #1b5e20;
+      text-align: center;
+      padding: 10px;
+    }
+
+    nav button {
+      background: transparent;
+      border: none;
+      color: white;
+      margin: 5px 10px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    .container {
+      width: 90%;
+      max-width: 1000px;
+      margin: 20px auto;
+    }
+
+    .card {
+      background: white;
+      padding: 20px;
+      border-radius: 10px;
+      margin-bottom: 20px;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.08);
+    }
+
+    h2 {
+      margin-top: 0;
+      color: #2e7d32;
+    }
+
+    input, select, textarea {
+      width: 100%;
+      padding: 10px;
+      margin-top: 6px;
+      margin-bottom: 12px;
+      border-radius: 6px;
+      border: 1px solid #ccc;
+      box-sizing: border-box;
+    }
+
+    button.action {
+      background: #2e7d32;
+      color: white;
+      border: none;
+      padding: 12px 16px;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+
+    button.action:hover {
+      background: #256428;
+    }
+
+    .page {
+      display: none;
+    }
+
+    .page.active {
+      display: block;
+    }
+
+    .msg {
+      background: #e8f5e9;
+      border: 1px solid #a5d6a7;
+      padding: 12px;
+      border-radius: 6px;
+      margin-bottom: 15px;
+      display: none;
+    }
+
+    .small {
+      color: #666;
+      font-size: 14px;
+    }
+
+    .status-badge {
+      display: inline-block;
+      background: #e8f5e9;
+      color: #1b5e20;
+      padding: 6px 10px;
+      border-radius: 20px;
+      font-size: 13px;
+      font-weight: bold;
+      margin-top: 8px;
+    }
+
+    .email-box {
+      background: #f1f8e9;
+      border-left: 5px solid #2e7d32;
+      padding: 15px;
+      border-radius: 6px;
+      margin-bottom: 20px;
+    }
+
+    .warning {
+      background: #fff8e1;
+      border: 1px solid #ffe082;
+      padding: 12px;
+      border-radius: 6px;
+      margin-bottom: 15px;
+    }
+
+    ul {
+      padding-left: 18px;
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <h1>EcoDescarte</h1>
+    <p>Sistema simples para descarte sustentável</p>
+  </header>
+
+  <nav>
+    <button onclick="showPage('inicio')">Início</button>
+    <button onclick="showPage('login')">Login</button>
+    <button onclick="showPage('cadastro')">Cadastro</button>
+    <button onclick="showPage('buscar')">Buscar Locais</button>
+    <button onclick="showPage('coleta')">Solicitar Coleta</button>
+    <button onclick="showPage('status')">Acompanhamento</button>
+    <button onclick="showPage('denuncia')">Denúncia</button>
+    <button onclick="showPage('suporte')">Suporte</button>
+  </nav>
+
+  <div class="container">
+    <div id="mensagem" class="msg"></div>
+
+    <section id="inicio" class="page active">
+      <div class="card">
+        <h2>Bem-vindo ao EcoDescarte</h2>
+        <p>
+          Este sistema permite localizar pontos de descarte, solicitar coleta,
+          acompanhar solicitações, registrar denúncias e acessar suporte.
+        </p>
+        <p class="small">
+          Regras do sistema: resposta em até 24h, máximo de 3 solicitações por usuário
+          e coleta apenas em municípios atendidos.
+        </p>
+      </div>
+    </section>
+
+    <section id="login" class="page">
+      <div class="card">
+        <h2>Login</h2>
+        <label>Email</label>
+        <input type="email" id="loginEmail">
+
+        <label>Senha</label>
+        <input type="password" id="loginSenha">
+
+        <button class="action" onclick="fazerLogin()">Entrar</button>
+      </div>
+    </section>
+
+    <section id="cadastro" class="page">
+      <div class="card">
+        <h2>Cadastro</h2>
+        <label>Nome</label>
+        <input type="text" id="cadNome">
+
+        <label>Email</label>
+        <input type="email" id="cadEmail">
+
+        <label>Senha</label>
+        <input type="password" id="cadSenha">
+
+        <button class="action" onclick="fazerCadastro()">Cadastrar</button>
+      </div>
+    </section>
+
+    <section id="buscar" class="page">
+      <div class="card">
+        <h2>Buscar locais de descarte</h2>
+
+        <label>Estado</label>
+        <select id="buscarEstado" onchange="carregarCidades('buscarEstado','buscarCidade')"></select>
+
+        <label>Município</label>
+        <select id="buscarCidade"></select>
+
+        <label>Tipo de resíduo</label>
+        <input type="text" id="buscarTipo" placeholder="Ex.: móveis, eletrônicos">
+
+        <button class="action" onclick="buscarLocais()">Buscar</button>
+      </div>
+
+      <div id="resultadoBusca"></div>
+    </section>
+
+    <section id="coleta" class="page">
+      <div class="card">
+        <h2>Solicitar coleta</h2>
+
+        <div class="warning">
+          É necessário estar logado. Máximo de 3 solicitações por usuário. Resposta em até 24h.
+        </div>
+
+        <label>Estado</label>
+        <select id="coletaEstado" onchange="carregarCidades('coletaEstado','coletaCidade')"></select>
+
+        <label>Município</label>
+        <select id="coletaCidade"></select>
+
+        <label>Endereço</label>
+        <input type="text" id="coletaEndereco">
+
+        <label>Tipo de resíduo</label>
+        <select id="coletaTipo">
+          <option>Móveis</option>
+          <option>Eletrônicos</option>
+          <option>Eletrodomésticos</option>
+          <option>Entulho</option>
+          <option>Óleo</option>
+          <option>Recicláveis</option>
+        </select>
+
+        <label>Descrição</label>
+        <textarea id="coletaDescricao"></textarea>
+
+        <label>Anexo de foto</label>
+        <input type="file" id="coletaFoto">
+
+        <button class="action" onclick="solicitarColeta()">Enviar solicitação</button>
+      </div>
+    </section>
+
+    <section id="status" class="page">
+      <div class="card">
+        <h2>Acompanhamento</h2>
+        <p class="small">Aqui o usuário pode acompanhar suas solicitações.</p>
+      </div>
+
+      <div id="emailConfirmacao"></div>
+      <div id="listaSolicitacoes"></div>
+    </section>
+
+    <section id="denuncia" class="page">
+      <div class="card">
+        <h2>Denúncia de descarte irregular</h2>
+
+        <label>Estado</label>
+        <select id="denunciaEstado" onchange="carregarCidades('denunciaEstado','denunciaCidade')"></select>
+
+        <label>Município</label>
+        <select id="denunciaCidade"></select>
+
+        <label>Endereço / Local</label>
+        <input type="text" id="denunciaEndereco">
+
+        <label>Descrição da denúncia</label>
+        <textarea id="denunciaDescricao"></textarea>
+
+        <label>Anexo de foto</label>
+        <input type="file" id="denunciaFoto">
+
+        <button class="action" onclick="registrarDenuncia()">Enviar denúncia</button>
+      </div>
+    </section>
+
+    <section id="suporte" class="page">
+      <div class="card">
+        <h2>Suporte</h2>
+        <p><strong>Email:</strong> suporte@ecodescarte.com</p>
+        <p><strong>Telefone:</strong> (47) 3333-0000</p>
+        <p><strong>Horário:</strong> Segunda a sexta, das 08h às 18h</p>
+      </div>
+
+      <div class="card">
+        <h2>Dúvidas frequentes</h2>
+        <ul>
+          <li>Como solicitar coleta?</li>
+          <li>Quais municípios são atendidos?</li>
+          <li>Como acompanhar minha solicitação?</li>
+        </ul>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    const STORAGE = "ecoDescarteSimples";
+
+    const municipiosAtendidos = {
+      SC: ["Joinville", "Itajaí", "São Francisco do Sul"],
+      PR: ["Curitiba", "Londrina"],
+      SP: ["São Paulo", "Campinas"]
+    };
+
+    const locaisDescarte = [
+      {
+        estado: "SC",
+        cidade: "Joinville",
+        nome: "Ecoponto Centro",
+        endereco: "Rua das Flores, 120 - Centro",
+        tipos: ["Eletrônicos", "Móveis", "Recicláveis"]
+      },
+      {
+        estado: "SC",
+        cidade: "Joinville",
+        nome: "Coleta Verde Norte",
+        endereco: "Av. Industrial, 450 - Zona Norte",
+        tipos: ["Entulho", "Eletrodomésticos", "Móveis"]
+      },
+      {
+        estado: "SC",
+        cidade: "Itajaí",
+        nome: "Ponto Sustentável Itajaí",
+        endereco: "Rua do Porto, 89 - Centro",
+        tipos: ["Recicláveis", "Eletrônicos"]
+      },
+      {
+        estado: "PR",
+        cidade: "Curitiba",
+        nome: "Ecoponto Sul",
+        endereco: "Rua das Palmeiras, 700 - Bairro Sul",
+        tipos: ["Móveis", "Óleo", "Recicláveis"]
+      }
+    ];
+
+    function bancoInicial() {
+      return {
+        usuarios: [],
+        usuarioLogado: null,
+        solicitacoes: [],
+        denuncias: [],
+        emails: []
+      };
+    }
+
+    function getBanco() {
+      return JSON.parse(localStorage.getItem(STORAGE)) || bancoInicial();
+    }
+
+    function setBanco(dados) {
+      localStorage.setItem(STORAGE, JSON.stringify(dados));
+    }
+
+    function mostrarMensagem(texto) {
+      const msg = document.getElementById("mensagem");
+      msg.innerText = texto;
+      msg.style.display = "block";
+      setTimeout(() => {
+        msg.style.display = "none";
+      }, 3000);
+    }
+
+    function showPage(id) {
+      document.querySelectorAll(".page").forEach(p => p.classList.remove("active"));
+      document.getElementById(id).classList.add("active");
+
+      if (id === "status") {
+        renderizarStatus();
+      }
+    }
+
+    function preencherEstados() {
+      const selectsEstado = ["buscarEstado", "coletaEstado", "denunciaEstado"];
+
+      selectsEstado.forEach(id => {
+        const select = document.getElementById(id);
+        select.innerHTML = "";
+        Object.keys(municipiosAtendidos).forEach(estado => {
+          const option = document.createElement("option");
+          option.value = estado;
+          option.textContent = estado;
+          select.appendChild(option);
+        });
+      });
+
+      carregarCidades("buscarEstado", "buscarCidade");
+      carregarCidades("coletaEstado", "coletaCidade");
+      carregarCidades("denunciaEstado", "denunciaCidade");
+    }
+
+    function carregarCidades(idEstado, idCidade) {
+      const estado = document.getElementById(idEstado).value;
+      const selectCidade = document.getElementById(idCidade);
+      selectCidade.innerHTML = "";
+
+      municipiosAtendidos[estado].forEach(cidade => {
+        const option = document.createElement("option");
+        option.value = cidade;
+        option.textContent = cidade;
+        selectCidade.appendChild(option);
+      });
+    }
+
+    function fazerCadastro() {
+      const banco = getBanco();
+      const nome = document.getElementById("cadNome").value.trim();
+      const email = document.getElementById("cadEmail").value.trim();
+      const senha = document.getElementById("cadSenha").value.trim();
+
+      if (!nome || !email || !senha) {
+        mostrarMensagem("Preencha nome, email e senha.");
+        return;
+      }
+
+      const existe = banco.usuarios.find(u => u.email === email);
+      if (existe) {
+        mostrarMensagem("Já existe um cadastro com esse email.");
+        return;
+      }
+
+      const usuario = { nome, email, senha };
+      banco.usuarios.push(usuario);
+      banco.usuarioLogado = usuario;
+      setBanco(banco);
+
+      document.getElementById("cadNome").value = "";
+      document.getElementById("cadEmail").value = "";
+      document.getElementById("cadSenha").value = "";
+
+      mostrarMensagem("Cadastro realizado com sucesso.");
+      showPage("inicio");
+    }
+
+    function fazerLogin() {
+      const banco = getBanco();
+      const email = document.getElementById("loginEmail").value.trim();
+      const senha = document.getElementById("loginSenha").value.trim();
+
+      const usuario = banco.usuarios.find(u => u.email === email && u.senha === senha);
+
+      if (!usuario) {
+        mostrarMensagem("Email ou senha inválidos.");
+        return;
+      }
+
+      banco.usuarioLogado = usuario;
+      setBanco(banco);
+
+      document.getElementById("loginEmail").value = "";
+      document.getElementById("loginSenha").value = "";
+
+      mostrarMensagem("Login realizado com sucesso.");
+      showPage("inicio");
+    }
+
+    function buscarLocais() {
+      const estado = document.getElementById("buscarEstado").value;
+      const cidade = document.getElementById("buscarCidade").value;
+      const tipo = document.getElementById("buscarTipo").value.trim().toLowerCase();
+      const resultado = document.getElementById("resultadoBusca");
+
+      const filtrados = locaisDescarte.filter(local => {
+        const localCorreto = local.estado === estado && local.cidade === cidade;
+        const tipoCorreto =
+          !tipo || local.tipos.some(t => t.toLowerCase().includes(tipo));
+        return localCorreto && tipoCorreto;
+      });
+
+      if (filtrados.length === 0) {
+        resultado.innerHTML = `
+          <div class="card">
+            <p>Nenhum local encontrado para esse filtro.</p>
+          </div>
+        `;
+        return;
+      }
+
+      resultado.innerHTML = filtrados.map(local => `
+        <div class="card">
+          <h2>${local.nome}</h2>
+          <p><strong>Endereço:</strong> ${local.endereco}</p>
+          <p><strong>Cidade:</strong> ${local.cidade} - ${local.estado}</p>
+          <p><strong>Recebe:</strong> ${local.tipos.join(", ")}</p>
+        </div>
+      `).join("");
+    }
+
+    function solicitarColeta() {
+      const banco = getBanco();
+
+      if (!banco.usuarioLogado) {
+        mostrarMensagem("É necessário fazer login para solicitar coleta.");
+        showPage("login");
+        return;
+      }
+
+      const estado = document.getElementById("coletaEstado").value;
+      const cidade = document.getElementById("coletaCidade").value;
+      const endereco = document.getElementById("coletaEndereco").value.trim();
+      const tipo = document.getElementById("coletaTipo").value;
+      const descricao = document.getElementById("coletaDescricao").value.trim();
+      const foto = document.getElementById("coletaFoto").files[0];
+
+      if (!municipiosAtendidos[estado] || !municipiosAtendidos[estado].includes(cidade)) {
+        mostrarMensagem("Solicitação disponível apenas para municípios atendidos.");
+        return;
+      }
+
+      if (!endereco || !descricao) {
+        mostrarMensagem("Preencha endereço e descrição.");
+        return;
+      }
+
+      const minhasSolicitacoes = banco.solicitacoes.filter(
+        s => s.emailUsuario === banco.usuarioLogado.email
+      );
+
+      if (minhasSolicitacoes.length >= 3) {
+        mostrarMensagem("Máximo de 3 solicitações por usuário atingido.");
+        return;
+      }
+
+      const id = "SOL-" + Date.now().toString().slice(-6);
+
+      const solicitacao = {
+        id,
+        emailUsuario: banco.usuarioLogado.email,
+        nomeUsuario: banco.usuarioLogado.nome,
+        estado,
+        cidade,
+        endereco,
+        tipo,
+        descricao,
+        foto: foto ? foto.name : "",
+        status: "Recebida",
+        prazo: "Resposta em até 24h"
+      };
+
+      const emailSimulado = {
+        para: banco.usuarioLogado.email,
+        assunto: "Confirmação da solicitação " + id,
+        mensagem: "Sua solicitação foi registrada com sucesso e terá resposta em até 24h."
+      };
+
+      banco.solicitacoes.push(solicitacao);
+      banco.emails.push(emailSimulado);
+      setBanco(banco);
+
+      document.getElementById("coletaEndereco").value = "";
+      document.getElementById("coletaDescricao").value = "";
+      document.getElementById("coletaFoto").value = "";
+
+      mostrarMensagem("Solicitação registrada com sucesso.");
+      showPage("status");
+      renderizarStatus();
+    }
+
+    function renderizarStatus() {
+      const banco = getBanco();
+      const lista = document.getElementById("listaSolicitacoes");
+      const emailBox = document.getElementById("emailConfirmacao");
+
+      if (!banco.usuarioLogado) {
+        lista.innerHTML = `
+          <div class="card">
+            <p>Faça login para acompanhar suas solicitações.</p>
+          </div>
+        `;
+        emailBox.innerHTML = "";
+        return;
+      }
+
+      const minhasSolicitacoes = banco.solicitacoes.filter(
+        s => s.emailUsuario === banco.usuarioLogado.email
+      );
+
+      const ultimoEmail = banco.emails[banco.emails.length - 1];
+
+      if (ultimoEmail) {
+        emailBox.innerHTML = `
+          <div class="email-box">
+            <strong>Confirmação visual da solicitação</strong>
+            <p><strong>Para:</strong> ${ultimoEmail.para}</p>
+            <p><strong>Assunto:</strong> ${ultimoEmail.assunto}</p>
+            <p>${ultimoEmail.mensagem}</p>
+          </div>
+        `;
+      } else {
+        emailBox.innerHTML = "";
+      }
+
+      if (minhasSolicitacoes.length === 0) {
+        lista.innerHTML = `
+          <div class="card">
+            <p>Você ainda não possui solicitações cadastradas.</p>
+          </div>
+        `;
+        return;
+      }
+
+      lista.innerHTML = minhasSolicitacoes.map(s => `
+        <div class="card">
+          <h2>${s.id}</h2>
+          <p><strong>Local:</strong> ${s.cidade} - ${s.estado}</p>
+          <p><strong>Endereço:</strong> ${s.endereco}</p>
+          <p><strong>Tipo:</strong> ${s.tipo}</p>
+          <p><strong>Descrição:</strong> ${s.descricao}</p>
+          <p><strong>Foto:</strong> ${s.foto ? s.foto : "Não anexada"}</p>
+          <p><strong>Prazo:</strong> ${s.prazo}</p>
+          <span class="status-badge">${s.status}</span>
+        </div>
+      `).join("");
+    }
+
+    function registrarDenuncia() {
+      const banco = getBanco();
+
+      const estado = document.getElementById("denunciaEstado").value;
+      const cidade = document.getElementById("denunciaCidade").value;
+      const endereco = document.getElementById("denunciaEndereco").value.trim();
+      const descricao = document.getElementById("denunciaDescricao").value.trim();
+      const foto = document.getElementById("denunciaFoto").files[0];
+
+      if (!endereco || !descricao) {
+        mostrarMensagem("Preencha endereço e descrição da denúncia.");
+        return;
+      }
+
+      banco.denuncias.push({
+        estado,
+        cidade,
+        endereco,
+        descricao,
+        foto: foto ? foto.name : ""
+      });
+
+      setBanco(banco);
+
+      document.getElementById("denunciaEndereco").value = "";
+      document.getElementById("denunciaDescricao").value = "";
+      document.getElementById("denunciaFoto").value = "";
+
+      mostrarMensagem("Denúncia registrada com sucesso.");
+    }
+
+    preencherEstados();
+  </script>
+</body>
+</html>
